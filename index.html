@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ลงทะเบียนเข้าร่วมพิธีถวายพระเพลิงพระบรมศพ | ทต.คลองตำหรุ</title>
+<link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;font-family:'Sarabun',sans-serif;background:#f2f2f2;color:#222}
+  header{background:#111;color:#fff;text-align:center;padding:24px 16px;border-bottom:6px solid #555}
+  header h1{font-size:1.25rem;margin:0 0 8px;line-height:1.6}
+  header p{margin:4px 0;font-size:.95rem;color:#ddd}
+  .wrap{max-width:720px;margin:20px auto;padding:0 14px}
+  .card{background:#fff;border-radius:10px;padding:20px;box-shadow:0 2px 8px rgba(0,0,0,.08)}
+  .info{background:#fafafa;border-left:4px solid #111;padding:12px 14px;margin-bottom:18px;line-height:1.7}
+  label{display:block;font-weight:600;margin:14px 0 6px}
+  .req{color:#c00}
+  input{width:100%;padding:10px 12px;font:inherit;border:1px solid #bbb;border-radius:6px}
+  input:focus{outline:none;border-color:#111;box-shadow:0 0 0 2px rgba(0,0,0,.15)}
+  .row{display:flex;gap:8px;align-items:center;margin-bottom:8px}
+  .row span{min-width:28px;text-align:right;color:#666}
+  .row button{flex:none;background:#fff;border:1px solid #c00;color:#c00;border-radius:6px;padding:8px 12px;cursor:pointer;font:inherit}
+  .btn{display:inline-block;border:0;border-radius:6px;padding:10px 18px;font:inherit;font-weight:600;cursor:pointer}
+  .btn-add{background:#e8e8e8;color:#111}
+  .btn-submit{background:#111;color:#fff;width:100%;margin-top:20px;padding:14px;font-size:1.05rem}
+  .btn:disabled{opacity:.5;cursor:not-allowed}
+  .count{float:right;font-weight:400;color:#666}
+  .msg{margin-top:14px;padding:12px;border-radius:6px;display:none;line-height:1.7}
+  .ok{background:#e9f7ec;color:#1b5e20;display:block}
+  .err{background:#fdecea;color:#b71c1c;display:block}
+  footer{text-align:center;color:#777;font-size:.85rem;padding:20px}
+</style>
+</head>
+<body>
+<header>
+  <h1>ลงทะเบียนเข้าร่วมพิธีถวายพระเพลิงพระบรมศพ<br>สมเด็จพระนางเจ้าสิริกิติ์ พระบรมราชินีนาถ พระบรมราชชนนีพันปีหลวง</h1>
+  <p>เทศบาลตำบลคลองตำหรุ อำเภอเมืองชลบุรี จังหวัดชลบุรี</p>
+</header>
+
+<div class="wrap">
+  <div class="card">
+    <div class="info">
+      📅 วันพุธที่ 16 ธันวาคม 2569<br>
+      🕛 เวลา 12.00 - 12.30 น.<br>
+      📍 ณ บริเวณสนามหน้าศาลากลางจังหวัดชลบุรี อำเภอเมืองชลบุรี จังหวัดชลบุรี
+    </div>
+
+    <form id="f" autocomplete="off">
+      <label>ชื่อบริษัท <span class="req">*</span></label>
+      <input id="company" required maxlength="200" placeholder="ชื่อบริษัท / หน่วยงาน">
+
+      <label>เบอร์โทรศัพท์ <span class="req">*</span></label>
+      <input id="phone" required inputmode="numeric" maxlength="12" placeholder="0xxxxxxxxx">
+
+      <label>ชื่อ - สกุล ผู้เข้าร่วม <span class="req">*</span>
+        <span class="count" id="cnt"></span></label>
+      <div id="names"></div>
+      <button type="button" class="btn btn-add" id="addBtn">+ เพิ่มรายชื่อ</button>
+
+      <button type="submit" class="btn btn-submit" id="submitBtn">ลงทะเบียน</button>
+      <div id="msg" class="msg"></div>
+    </form>
+  </div>
+</div>
+<footer>เทศบาลตำบลคลองตำหรุ</footer>
+
+<script>
+// ใส่ URL ของ Google Apps Script Web App (ลงท้ายด้วย /exec)
+const API_URL = 'PASTE_WEB_APP_URL_HERE';
+const MAX = 40;
+const box = document.getElementById('names');
+const addBtn = document.getElementById('addBtn');
+const msg = document.getElementById('msg');
+
+function renumber(){
+  const rows = box.querySelectorAll('.row');
+  rows.forEach((r,i)=>{
+    r.querySelector('span').textContent = (i+1)+'.';
+    r.querySelector('button').style.visibility = rows.length>1 ? 'visible':'hidden';
+  });
+  document.getElementById('cnt').textContent = rows.length+' / '+MAX+' คน';
+  addBtn.disabled = rows.length >= MAX;
+}
+function addRow(focus){
+  if (box.children.length >= MAX) return;
+  const d = document.createElement('div');
+  d.className='row';
+  d.innerHTML='<span></span><input class="nm" maxlength="150" placeholder="ชื่อ - สกุล"><button type="button">ลบ</button>';
+  d.querySelector('button').onclick=()=>{d.remove();renumber();};
+  d.querySelector('input').addEventListener('keydown',e=>{
+    if(e.key==='Enter'){e.preventDefault();addRow(true);}
+  });
+  box.appendChild(d); renumber();
+  if(focus) d.querySelector('input').focus();
+}
+addBtn.onclick=()=>addRow(true);
+addRow(false);
+
+function show(t,c){msg.className='msg '+c;msg.innerHTML=t;}
+
+document.getElementById('f').onsubmit=e=>{
+  e.preventDefault();
+  const company=document.getElementById('company').value.trim();
+  const phone=document.getElementById('phone').value.replace(/\D/g,'');
+  const names=[...box.querySelectorAll('.nm')].map(i=>i.value.trim()).filter(Boolean);
+  if(!company) return show('กรุณากรอกชื่อบริษัท','err');
+  if(!/^0\d{8,9}$/.test(phone)) return show('เบอร์โทรศัพท์ไม่ถูกต้อง (9-10 หลัก ขึ้นต้นด้วย 0)','err');
+  if(!names.length) return show('กรุณากรอกชื่อ - สกุล อย่างน้อย 1 คน','err');
+  if(!confirm('ยืนยันการลงทะเบียน '+names.length+' คน ?')) return;
+
+  const btn=document.getElementById('submitBtn');
+  btn.disabled=true; btn.textContent='กำลังบันทึก...'; msg.className='msg';
+  fetch(API_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},
+    body:JSON.stringify({company,phone,names})})
+    .then(r=>r.json())
+    .then(r=>{
+      if(!r.ok) throw new Error(r.error);
+      show('✅ ลงทะเบียนสำเร็จ<br>รหัสลงทะเบียน: <b>'+r.regId+'</b><br>จำนวน '+r.count+' คน','ok');
+      document.getElementById('f').reset(); box.innerHTML=''; addRow(false);
+    })
+    .catch(err=>show('❌ '+(err.message||'เชื่อมต่อไม่สำเร็จ กรุณาลองใหม่'),'err'))
+    .finally(()=>{btn.disabled=false; btn.textContent='ลงทะเบียน';});
+};
+</script>
+</body>
+</html>
