@@ -2,6 +2,7 @@
  * ระบบลงทะเบียนเข้าร่วมพิธีถวายพระเพลิงพระบรมศพ
  * เทศบาลตำบลคลองตำหรุ อำเภอเมืองชลบุรี จังหวัดชลบุรี
  */
+const SPREADSHEET_ID = '1jeBoHz5o7l3IsKzh1GA14AZPhPpbjhOQdHmfEuNDamc';
 const SHEET_NAME = 'ลงทะเบียน';
 const MAX_NAMES = 40;
 const HEADERS = ['วันเวลาที่ลงทะเบียน', 'รหัสลงทะเบียน', 'ชื่อบริษัท', 'เบอร์โทรศัพท์', 'ลำดับ', 'ชื่อ - สกุล'];
@@ -26,7 +27,7 @@ function json_(obj) {
 }
 
 function getSheet_() {
-  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  const ss = SpreadsheetApp.openById(SPREADSHEET_ID);
   let sh = ss.getSheetByName(SHEET_NAME);
   if (!sh) {
     sh = ss.insertSheet(SHEET_NAME);
